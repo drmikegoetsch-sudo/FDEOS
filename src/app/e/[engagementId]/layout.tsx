@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { isSupabaseConfigured } from "@/lib/env";
 import { createClient } from "@/lib/supabase/server";
+import { signOut } from "@/actions/auth";
 import { SoterIcon, SoterLogo } from "@/app/engagements/page";
 
 export const dynamic = "force-dynamic";
@@ -70,7 +71,7 @@ export default async function EngagementLayout({
           </div>
         </div>
 
-        {/* Right: settings + back */}
+        {/* Right: settings + back + sign out */}
         <div style={{ display: "flex", alignItems: "center", gap: "1rem", flexShrink: 0 }}>
           <Link href={`/e/${engagementId}/settings`} style={{
             display: "flex", alignItems: "center", gap: "0.375rem",
@@ -85,6 +86,16 @@ export default async function EngagementLayout({
           }}>
             ← All
           </Link>
+          <form action={signOut}>
+            <button type="submit" style={{
+              background: "none", border: "1px solid var(--color-border)",
+              borderRadius: "var(--radius-sm)", padding: "0.3rem 0.75rem",
+              fontSize: "0.8125rem", color: "var(--color-text-muted)",
+              fontFamily: "var(--font-sans)", fontWeight: 500, cursor: "pointer",
+            }}>
+              Sign out
+            </button>
+          </form>
         </div>
       </header>
 

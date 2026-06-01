@@ -2,6 +2,7 @@ import Link from "next/link";
 import { isSupabaseConfigured } from "@/lib/env";
 import { createClient } from "@/lib/supabase/server";
 import { createEngagement } from "@/actions/engagement";
+import { signOut } from "@/actions/auth";
 import { STAGE_LABELS } from "@/lib/checklist";
 import type { StageKey, StageStatus } from "@/lib/database.types";
 
@@ -15,7 +16,7 @@ const ORDER: StageKey[] = [
 export default async function EngagementsPage() {
   if (!isSupabaseConfigured) {
     return (
-      <Shell>
+      <Shell email={null}>
         <p style={{ color: "var(--color-text-muted)", fontSize: "0.9rem" }}>
           Add Supabase credentials to <code>.env.local</code> and restart.
         </p>
@@ -24,6 +25,7 @@ export default async function EngagementsPage() {
   }
 
   const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
   const { data: engagements } = await supabase
     .from("engagement")
     .select("id, name, status, logo_url, client:client(name), stages:engagement_stage(stage, status)")
@@ -31,7 +33,7 @@ export default async function EngagementsPage() {
     .order("created_at", { ascending: false });
 
   return (
-    <Shell>
+    <Shell email={user?.email ?? null}>
       {/* Hero ─────────────────────────────────────────────── */}
       <div style={{ marginBottom: "2.5rem" }}>
         <div style={{ marginBottom: "1.375rem" }}>
@@ -214,7 +216,7 @@ export default async function EngagementsPage() {
   );
 }
 
-function Shell({ children }: { children: React.ReactNode }) {
+function Shell({ children, email }: { children: React.ReactNode; email: string | null }) {
   return (
     <div style={{ minHeight: "100vh", background: "var(--color-bg)" }}>
       <header style={{
@@ -235,7 +237,23 @@ function Shell({ children }: { children: React.ReactNode }) {
             FDE OS
           </span>
         </div>
-        <span style={{ fontSize: "0.8rem", color: "var(--color-text-faint)", fontWeight: 500 }}>by SoterAI</span>
+        <div style={{ display: "flex", alignItems: "center", gap: "1rem" }}>
+          {email && (
+            <span style={{ fontSize: "0.8125rem", color: "var(--color-text-muted)", fontWeight: 500 }}>
+              {email}
+            </span>
+          )}
+          <form action={signOut}>
+            <button type="submit" style={{
+              background: "none", border: "1px solid var(--color-border)",
+              borderRadius: "var(--radius-sm)", padding: "0.3rem 0.75rem",
+              fontSize: "0.8125rem", color: "var(--color-text-muted)",
+              fontFamily: "var(--font-sans)", fontWeight: 500, cursor: "pointer",
+            }}>
+              Sign out
+            </button>
+          </form>
+        </div>
       </header>
       <main style={{ maxWidth: "620px", margin: "0 auto", padding: "3rem 1.5rem 6rem" }}>
         {children}
