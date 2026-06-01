@@ -1,26 +1,75 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+@theme {
+  /* ── Soter Brand Colors ──────────────────────────────────── */
+  --color-electric-blue:  #2610FF;   /* Primary — Electric Blue */
+  --color-dark-blue:      #031A8F;   /* Dark Blue */
+  --color-neon:           #E2FF65;   /* Neon accent */
+  --color-light-blue:     #45DEFE;   /* Light Blue accent */
+  --color-orange:         #F56200;   /* Orange accent */
+
+  /* ── Surfaces ────────────────────────────────────────────── */
+  --color-bg:             #F5F5F5;   /* Page background */
+  --color-surface:        #FFFFFF;   /* Card / panel surface */
+  --color-surface-2:      #F0F0F0;   /* Recessed surface */
+
+  /* ── Borders ─────────────────────────────────────────────── */
+  --color-border:         #E2E2E2;
+  --color-border-strong:  #CCCCCC;   /* Soter Light Grey */
+
+  /* ── Text ────────────────────────────────────────────────── */
+  --color-text:           #0A0A0A;
+  --color-text-muted:     #666A6E;   /* Soter Dark Grey */
+  --color-text-faint:     #AAAAAA;
+
+  /* ── Brand tints (for UI states) ─────────────────────────── */
+  --color-blue-soft:      rgba(38,16,255,0.07);
+  --color-blue-mid:       rgba(38,16,255,0.15);
+  --color-blue-ink:       #2610FF;
+
+  /* ── Shadows ─────────────────────────────────────────────── */
+  --color-shadow:         rgba(0,0,0,0.06);
+  --color-shadow-md:      rgba(0,0,0,0.10);
+
+  /* ── Typography ──────────────────────────────────────────── */
+  --font-sans:  var(--font-montserrat), ui-sans-serif, system-ui, sans-serif;   /* Montserrat */
+  --font-body:  var(--font-mulish),     ui-sans-serif, system-ui, sans-serif;   /* Mulish */
+
+  /* ── Radii ───────────────────────────────────────────────── */
+  --radius-sm: 0.5rem;
+  --radius:    0.75rem;
+  --radius-lg: 1rem;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
+html { color-scheme: light; }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font-body);
+  font-size: 15px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
 }
+
+* { box-sizing: border-box; }
+
+/* ── Form elements ──────────────────────────────────────────── */
+input, textarea, select {
+  background: var(--color-surface);
+  border: 1.5px solid var(--color-border-strong);
+  border-radius: var(--radius-sm);
+  color: var(--color-text);
+  font-family: var(--font-body);
+  font-size: 0.9375rem;
+  outline: none;
+  width: 100%;
+  padding: 0.6rem 0.875rem;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+input:focus, textarea:focus, select:focus {
+  border-color: var(--color-electric-blue);
+  box-shadow: 0 0 0 3px var(--color-blue-soft);
+}
+input::placeholder, textarea::placeholder { color: var(--color-text-faint); }
+textarea { resize: vertical; }
