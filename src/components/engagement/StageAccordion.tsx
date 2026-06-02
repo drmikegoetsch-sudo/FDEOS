@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useTransition, useRef } from "react";
-import { mergeChecklist, STAGE_LABELS, type ChecklistItemState, type ChecklistFile } from "@/lib/checklist";
+import { mergeChecklistGrouped, STAGE_LABELS, type ChecklistItemState, type ChecklistFile, type MergedItem } from "@/lib/checklist";
 import {
   toggleChecklistItem, saveItemNote, saveStageOutput,
   markStageComplete, reopenStage,
@@ -49,9 +49,10 @@ function StageCard({ engagementId, data, isOpen, onToggle }: {
 }) {
   const [, start] = useTransition();
   const meta = STAGE_LABELS[data.stage];
-  const items = mergeChecklist(data.stage, data.checklist);
-  const doneCount = items.filter(i => i.done).length;
-  const total = items.length;
+  const groups = mergeChecklistGrouped(data.stage, data.checklist);
+  const allItems: MergedItem[] = groups.flatMap(g => g.items);
+  const doneCount = allItems.filter(i => i.done).length;
+  const total = allItems.length;
   const allDone = doneCount === total;
   const isComplete = data.status === "complete";
   const isActive = data.status === "in_progress" || data.status === "blocked";
@@ -124,23 +125,39 @@ function StageCard({ engagementId, data, isOpen, onToggle }: {
             </div>
           </div>
 
-          {/* Items */}
-          <div style={{ display: "flex", flexDirection: "column", gap: "0.375rem", marginBottom: "1.625rem" }}>
-            {items.map(item => (
-              <CheckItem
-                key={item.id}
-                engagementId={engagementId}
-                stage={data.stage}
-                id={item.id}
-                text={item.text}
-                done={item.done}
-                notes={item.notes ?? ""}
-                files={item.files ?? []}
-                onToggle={done => start(async () => { await toggleChecklistItem(engagementId, data.stage, item.id, done); })}
-                onNote={notes => start(async () => { await saveItemNote(engagementId, data.stage, item.id, notes); })}
-                onUpload={async (fd) => uploadChecklistFile(engagementId, data.stage, item.id, fd)}
-                onRemoveFile={url => start(async () => { await removeChecklistFile(engagementId, data.stage, item.id, url); })}
-              />
+          {/* Grouped items */}
+          <div style={{ display: "flex", flexDirection: "column", gap: "1rem", marginBottom: "1.625rem" }}>
+            {groups.map((group, gi) => (
+              <div key={gi}>
+                {/* Only show group label when there are multiple groups */}
+                {groups.length > 1 && (
+                  <div style={{
+                    fontSize: "0.7rem", fontWeight: 700, letterSpacing: "0.08em",
+                    textTransform: "uppercase", color: "var(--color-text-faint)",
+                    marginBottom: "0.5rem", paddingLeft: "0.125rem",
+                  }}>
+                    {group.label}
+                  </div>
+                )}
+                <div style={{ display: "flex", flexDirection: "column", gap: "0.375rem" }}>
+                  {group.items.map(item => (
+                    <CheckItem
+                      key={item.id}
+                      engagementId={engagementId}
+                      stage={data.stage}
+                      id={item.id}
+                      text={item.text}
+                      done={item.done}
+                      notes={item.notes ?? ""}
+                      files={item.files ?? []}
+                      onToggle={done => start(async () => { await toggleChecklistItem(engagementId, data.stage, item.id, done); })}
+                      onNote={notes => start(async () => { await saveItemNote(engagementId, data.stage, item.id, notes); })}
+                      onUpload={async (fd) => uploadChecklistFile(engagementId, data.stage, item.id, fd)}
+                      onRemoveFile={url => start(async () => { await removeChecklistFile(engagementId, data.stage, item.id, url); })}
+                    />
+                  ))}
+                </div>
+              </div>
             ))}
           </div>
 
@@ -442,11 +459,20 @@ function formatSize(bytes: number): string {
 // Primary output
 // ---------------------------------------------------------------------------
 
+// Stage-specific document templates
+const STAGE_DOC_URLS: Partial<Record<StageKey, { url: string; label: string }>> = {
+  executive_alignment: {
+    url: "https://docs.google.com/document/d/1HUBiKyAwItZxV2YEwTF9XpfPbGIHepBDBr9utsRhFmM/edit?usp=sharing",
+    label: "Executive Objective Document template",
+  },
+};
+
 function PrimaryOutput({ engagementId, stage, label, value }: {
   engagementId: string; stage: StageKey; label: string; value: string;
 }) {
   const [, start] = useTransition();
   const [local, setLocal] = useState(value);
+  const docTemplate = STAGE_DOC_URLS[stage];
 
   return (
     <div style={{
@@ -455,15 +481,46 @@ function PrimaryOutput({ engagementId, stage, label, value }: {
       borderRadius: "var(--radius)",
       padding: "0.875rem 1rem",
     }}>
-      <div style={{ display: "flex", alignItems: "center", gap: "0.5rem", marginBottom: "0.5rem" }}>
-        <div style={{ width: "6px", height: "6px", borderRadius: "50%", background: local ? "var(--color-electric-blue)" : "var(--color-border-strong)", flexShrink: 0 }} />
-        <span style={{ fontSize: "0.75rem", fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.06em", color: "var(--color-text-muted)" }}>
-          Primary output: {label}
-        </span>
+      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "1rem", marginBottom: "0.625rem" }}>
+        <div style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>
+          <div style={{ width: "6px", height: "6px", borderRadius: "50%", background: local ? "var(--color-electric-blue)" : "var(--color-border-strong)", flexShrink: 0 }} />
+          <span style={{ fontSize: "0.75rem", fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.06em", color: "var(--color-text-muted)" }}>
+            Primary output: {label}
+          </span>
+        </div>
+        {docTemplate && (
+          <a
+            href={docTemplate.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            style={{
+              display: "inline-flex", alignItems: "center", gap: "0.3rem",
+              fontSize: "0.75rem", fontWeight: 700,
+              color: "var(--color-electric-blue)",
+              textDecoration: "none",
+              padding: "0.25rem 0.625rem",
+              background: "var(--color-blue-soft)",
+              border: "1px solid var(--color-blue-mid)",
+              borderRadius: "0.375rem",
+              whiteSpace: "nowrap",
+              flexShrink: 0,
+            }}
+          >
+            <DocIcon />
+            Open document →
+          </a>
+        )}
       </div>
+
+      {docTemplate && !local && (
+        <p style={{ margin: "0 0 0.5rem", fontSize: "0.8125rem", color: "var(--color-text-muted)", lineHeight: 1.5 }}>
+          Fill out the template above, then paste your completed document link or notes below.
+        </p>
+      )}
+
       <textarea
-        rows={3} value={local}
-        placeholder="Paste a document link, summarize what was produced, or note where to find it…"
+        rows={local ? 3 : 2} value={local}
+        placeholder={docTemplate ? "Paste the link to your completed document…" : "Paste a document link, summarize what was produced, or note where to find it…"}
         onChange={e => setLocal(e.target.value)}
         onBlur={() => start(async () => { await saveStageOutput(engagementId, stage, local); })}
         style={{
@@ -474,6 +531,16 @@ function PrimaryOutput({ engagementId, stage, label, value }: {
         }}
       />
     </div>
+  );
+}
+
+function DocIcon() {
+  return (
+    <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
+      <rect x="1.5" y="0.5" width="7" height="9" rx="1" stroke="currentColor" strokeWidth="1.2"/>
+      <path d="M3 3.5h4M3 5.5h4M3 7.5h2.5" stroke="currentColor" strokeWidth="1.1" strokeLinecap="round"/>
+      <path d="M8 8l1.5 1.5M9.5 8L8 9.5" stroke="currentColor" strokeWidth="1.1" strokeLinecap="round"/>
+    </svg>
   );
 }
 
