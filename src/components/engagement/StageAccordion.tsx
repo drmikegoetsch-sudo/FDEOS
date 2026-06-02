@@ -109,6 +109,58 @@ function StageCard({ engagementId, data, isOpen, onToggle }: {
             {meta.goal}
           </p>
 
+          {/* Stage 3 repeatable templates */}
+          {data.stage === "workflow_discovery" && (
+            <div style={{ marginBottom: "1.375rem" }}>
+              <div style={{
+                fontSize: "0.7rem", fontWeight: 700, letterSpacing: "0.08em",
+                textTransform: "uppercase", color: "var(--color-text-faint)",
+                marginBottom: "0.625rem", paddingLeft: "0.125rem",
+              }}>
+                Templates
+              </div>
+              <div style={{ display: "flex", gap: "0.625rem", flexWrap: "wrap" }}>
+                {WORKFLOW_DISCOVERY_TEMPLATES.map(t => (
+                  <a
+                    key={t.url}
+                    href={t.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    style={{
+                      display: "inline-flex", flexDirection: "column", gap: "0.2rem",
+                      padding: "0.625rem 0.875rem",
+                      background: "var(--color-blue-soft)",
+                      border: "1px solid var(--color-blue-mid)",
+                      borderRadius: "0.625rem",
+                      textDecoration: "none",
+                      minWidth: "160px",
+                      flex: "1 1 160px",
+                      maxWidth: "260px",
+                    }}
+                  >
+                    <div style={{ display: "flex", alignItems: "center", gap: "0.35rem" }}>
+                      <DocIcon />
+                      <span style={{
+                        fontSize: "0.8125rem", fontWeight: 700,
+                        color: "var(--color-electric-blue)",
+                        letterSpacing: "-0.01em",
+                      }}>
+                        {t.label} →
+                      </span>
+                    </div>
+                    <span style={{
+                      fontSize: "0.75rem",
+                      color: "var(--color-text-muted)",
+                      lineHeight: 1.4,
+                    }}>
+                      {t.hint}
+                    </span>
+                  </a>
+                ))}
+              </div>
+            </div>
+          )}
+
           {/* Progress */}
           <div style={{ marginBottom: "1.375rem" }}>
             <div style={{ display: "flex", justifyContent: "space-between", fontSize: "0.8rem", fontWeight: 500, color: allDone ? "var(--color-electric-blue)" : "var(--color-text-muted)", marginBottom: "0.4rem" }}>
@@ -466,6 +518,20 @@ const STAGE_DOC_URLS: Partial<Record<StageKey, { url: string; label: string }>> 
     label: "Executive Objective Document template",
   },
 };
+
+// Stage 3 repeatable templates (shown in body, not primary output)
+const WORKFLOW_DISCOVERY_TEMPLATES: { url: string; label: string; hint: string }[] = [
+  {
+    url: "https://docs.google.com/document/d/1zQBKWjtX619KK4vdhag1DAQWI3Pjv2BrhGc454pCUC0/edit?usp=sharing",
+    label: "Department Interview",
+    hint: "Use for each department onsite session",
+  },
+  {
+    url: "https://docs.google.com/document/d/1blVq-Vv4lPsl7KbNHh5BOyJ0FSHnqN-y78E5QbgsFxg/edit?usp=sharing",
+    label: "Workflow Notes",
+    hint: "Use for each workflow documented",
+  },
+];
 
 function PrimaryOutput({ engagementId, stage, label, value }: {
   engagementId: string; stage: StageKey; label: string; value: string;

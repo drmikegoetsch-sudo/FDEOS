@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { StageAccordion, type StageData } from "@/components/engagement/StageAccordion";
+import { ProjectRetrospective } from "@/components/engagement/ProjectRetrospective";
 import type { StageKey, StageStatus } from "@/lib/database.types";
 import { STAGE_LABELS } from "@/lib/checklist";
 
@@ -17,12 +18,20 @@ export default async function EngagementPage({
   const { engagementId } = await params;
   const supabase = await createClient();
 
-  const { data: stages, error } = await supabase
-    .from("engagement_stage")
-    .select("stage, status, checklist, primary_output_ref, notes, completed_at")
-    .eq("engagement_id", engagementId)
-    .order("position");
+  const [stagesResult, engagementResult] = await Promise.all([
+    supabase
+      .from("engagement_stage")
+      .select("stage, status, checklist, primary_output_ref, notes, completed_at")
+      .eq("engagement_id", engagementId)
+      .order("position"),
+    supabase
+      .from("engagement")
+      .select("retrospective_notes")
+      .eq("id", engagementId)
+      .maybeSingle(),
+  ]);
 
+  const { data: stages, error } = stagesResult;
   if (error || !stages || stages.length === 0) notFound();
 
   const completed = stages.filter(s => s.status === "complete").length;
@@ -99,6 +108,11 @@ export default async function EngagementPage({
       </div>
 
       <StageAccordion engagementId={engagementId} stages={stageData} />
+
+      <ProjectRetrospective
+        engagementId={engagementId}
+        initialNotes={engagementResult.data?.retrospective_notes ?? ""}
+      />
     </div>
   );
 }

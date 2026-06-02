@@ -259,3 +259,16 @@ export async function reopenStage(engagementId: string, stage: StageKey) {
     .eq("stage", stage);
   revalidatePath(`/e/${engagementId}`);
 }
+
+// ---------------------------------------------------------------------------
+// Retrospective
+// ---------------------------------------------------------------------------
+
+export async function saveRetrospectiveNotes(engagementId: string, notes: string) {
+  const supabase = await createClient();
+  await supabase
+    .from("engagement")
+    .update({ retrospective_notes: notes })
+    .eq("id", engagementId);
+  revalidatePath(`/e/${engagementId}`);
+}

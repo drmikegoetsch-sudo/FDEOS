@@ -41,7 +41,7 @@ export type ClientRow = Timestamps & {
 export type EngagementRow = Timestamps & {
   id: string; client_id: string; name: string; status: EngagementStatus;
   transformation_thesis: string | null; started_on: string | null; target_end: string | null;
-  logo_url: string | null; archived_at: string | null;
+  logo_url: string | null; archived_at: string | null; retrospective_notes: string | null;
 };
 export type EngagementStageRow = Timestamps & {
   id: string; engagement_id: string; stage: StageKey; position: number;
