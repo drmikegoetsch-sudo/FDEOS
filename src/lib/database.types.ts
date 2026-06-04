@@ -124,6 +124,13 @@ export type ExecutiveValueReportRow = Timestamps & {
   id: string; engagement_id: string; period_month: string; summary: string | null;
   metric_snapshot: Json | null; generated_at: string | null;
 };
+export type LaborType = "internal" | "outsourced" | "mixed";
+export type WorkItemRow = Timestamps & {
+  id: string; engagement_id: string; name: string; department_name: string | null;
+  labor_type: LaborType; volume_per_month: number | null; time_per_item_minutes: number | null;
+  annual_salary: number | null; outsourced_cost_per_item: number | null;
+  notes: string | null; sort_order: number;
+};
 
 type Table<Row> = { Row: Row; Insert: Partial<Row>; Update: Partial<Row>; Relationships: [] };
 type View<Row> = { Row: Row; Relationships: [] };
@@ -147,6 +154,7 @@ export type Database = {
       training_package: Table<TrainingPackageRow>;
       metric: Table<MetricRow>;
       executive_value_report: Table<ExecutiveValueReportRow>;
+      work_item: Table<WorkItemRow>;
     };
     Views: {
       opportunity_scored: View<OpportunityQuadrantRow>;

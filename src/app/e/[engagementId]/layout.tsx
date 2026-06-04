@@ -71,8 +71,16 @@ export default async function EngagementLayout({
           </div>
         </div>
 
-        {/* Right: settings + back + sign out */}
+        {/* Right: work items + settings + back + sign out */}
         <div style={{ display: "flex", alignItems: "center", gap: "1rem", flexShrink: 0 }}>
+          <Link href={`/e/${engagementId}/work-items`} style={{
+            display: "flex", alignItems: "center", gap: "0.375rem",
+            fontSize: "0.875rem", color: "var(--color-text-muted)", textDecoration: "none",
+            fontWeight: 500,
+          }}>
+            <WorkItemsIcon />
+            <span>Work Items</span>
+          </Link>
           <Link href={`/e/${engagementId}/settings`} style={{
             display: "flex", alignItems: "center", gap: "0.375rem",
             fontSize: "0.875rem", color: "var(--color-text-muted)", textDecoration: "none",
@@ -101,6 +109,16 @@ export default async function EngagementLayout({
 
       <main>{children}</main>
     </div>
+  );
+}
+
+function WorkItemsIcon() {
+  return (
+    <svg width="15" height="15" viewBox="0 0 15 15" fill="none">
+      <rect x="1" y="2" width="13" height="2.5" rx="1" fill="currentColor" opacity="0.9"/>
+      <rect x="1" y="6.25" width="9" height="2.5" rx="1" fill="currentColor" opacity="0.7"/>
+      <rect x="1" y="10.5" width="6" height="2.5" rx="1" fill="currentColor" opacity="0.5"/>
+    </svg>
   );
 }
 
